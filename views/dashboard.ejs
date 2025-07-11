@@ -1,0 +1,97 @@
+<%- include('partials/header') %>
+
+<div class="container mt-4">
+  <h2>Welcome, <%- user.name %></h2>
+
+  <div class="row mt-4">
+    <div class="col-md-8">
+      <div class="card">
+        <div class="card-header d-flex justify-content-between align-items-center">
+          <h4 class="mb-0">Recent Transactions</h4>
+          <a href="/expenses" class="btn btn-sm btn-primary">View All</a>
+        </div>
+        <div class="card-body">
+          <% if (expenses && expenses.length > 0) { %>
+            <div class="table-responsive">
+              <table class="table table-striped">
+                <thead>
+                  <tr>
+                    <th>Description</th>
+                    <th>Amount</th>
+                    <th>Category</th>
+                    <th>Date</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <% expenses.forEach(expense => { %>
+                    <tr>
+                      <td><%- expense.description %></td>
+                      <td>$<%- (expense.amount || 0).toFixed(2) %></td>
+                      <td><%- expense.category %></td>
+                      <td><%- new Date(expense.date).toLocaleDateString() %></td>
+                    </tr>
+                  <% }) %>
+                </tbody>
+              </table>
+            </div>
+          <% } else { %>
+            <p class="mb-0">No transactions found</p>
+          <% } %>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-4">
+      <div class="card mb-4">
+        <div class="card-header">
+          <h4 class="mb-0">Summary</h4>
+        </div>
+        <div class="card-body">
+          <h5>Total Expenses: $<%- (total || 0).toFixed(2) %></h5>
+          <a href="/download-expenses" class="btn btn-success btn-sm mt-3">Download Expenses</a>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h4 class="mb-0">Categories</h4>
+        </div>
+        <div class="card-body">
+          <% if (categoryStats && categoryStats.length > 0) { %>
+            <canvas id="categoryChart" width="100%" height="200"></canvas>
+          <% } else { %>
+            <p class="mb-0">No category data available</p>
+          <% } %>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<% if (categoryStats && categoryStats.length > 0) { %>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      const ctx = document.getElementById('categoryChart').getContext('2d');
+      new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+          labels: <%- JSON.stringify(categoryStats.map(stat => stat._id)) %>,
+          datasets: [{
+            data: <%- JSON.stringify(categoryStats.map(stat => stat.total)) %>,
+            backgroundColor: [
+              '#FF6384', '#36A2EB', '#FFCE56', '#4BC0C0', '#9966FF', '#FF9F40',
+              '#8AC24A', '#FF5722', '#607D8B', '#9C27B0'
+            ]
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false
+        }
+      });
+    });
+  </script>
+<% } %>
+
+<%- include('partials/footer') %>
